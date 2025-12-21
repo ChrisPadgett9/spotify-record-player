@@ -85,6 +85,7 @@ def toggle_motor():
         stop_motor()
         print("Motor Stopped")
     else:
+        set_direction_forward()
         start_motor()
         print("Motor Running Forward")
 
