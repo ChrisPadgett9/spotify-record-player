@@ -33,6 +33,7 @@ def stop_motor():
     pwm.ChangeDutyCycle(0)
     GPIO.output(IN1, GPIO.LOW)
     GPIO.output(IN2, GPIO.LOW)
+    # GPIO.output(ENA, GPIO.LOW)
 
 motor_running = threading.Event()
 
