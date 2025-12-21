@@ -1,6 +1,9 @@
+import threading
 import RPi.GPIO as GPIO
 import time
 from sys import version_info
+
+from learning import button_callback
 
 if version_info.major == 3:
     raw_input = input
@@ -9,73 +12,8 @@ if version_info.major == 3:
 MotorPin1   = 17
 MotorPin2   = 27
 MotorEnable = 22
+BTNPIN = 21 
 
-def print_message():
-    print ("========================================")
-    print ("|                Motor                 |")
-    print ("|    ------------------------------    |")
-    print ("|     Motor pin 1 connect to GPIO17    |")
-    print ("|     Motor pin 2 connect to GPIO18    |")
-    print ("|     Motor enable connect to GPIO27   |")
-    print ("|                                      |")
-    print ("|         Controlling a motor          |")
-    print ("|                                      |")
-    print ("|                            SunFounder|")
-    print ("======================================\n")
-    print ("Program is running...")
-    print ("Please press Ctrl+C to end the program...")
-    #raw_input ("Press Enter to begin\n")
-
-def setup():
-    # Set the GPIO modes to BCM Numbering
-    GPIO.setmode(GPIO.BCM)
-    # Set pins to output
-    GPIO.setup(MotorPin1, GPIO.OUT)
-    GPIO.setup(MotorPin2, GPIO.OUT)
-    GPIO.setup(MotorEnable, GPIO.OUT, initial=GPIO.LOW)
-
-# Define a motor function to spin the motor
-# direction should be
-# 1(clockwise), 0(stop), -1(counterclockwise)
-def motor(direction):
-    # Clockwise
-    if direction == 1:
-        # Set direction
-        set_direction_forward()
-        # Enable the motor
-        start_motor()
-        print ("Clockwise")
-    # Counterclockwise
-    if direction == -1:
-        # Set direction
-        set_direction_backward()
-        # Enable the motor
-        start_motor()
-        print ("Counterclockwise")
-    # Stop
-    if direction == 0:
-        # Disable the motor
-        stop_motor()
-        print ("Stop")
-
-def main():
-    print_message()
-    # Define a dictionary to make the script more readable
-    # CW as clockwise, CCW as counterclockwise, STOP as stop
-    directions = {'CW': 1, 'CCW': -1, 'STOP': 0}
-    while True:
-        # Clockwise
-        motor(directions['CW'])
-        time.sleep(5)
-        # Stop
-        motor(directions['STOP'])
-        time.sleep(5)
-        # Anticlockwise
-        motor(directions['CCW'])
-        time.sleep(5)
-        # Stop
-        motor(directions['STOP'])
-        time.sleep(5)
 
 def destroy():
     # Stop the motor
@@ -97,9 +35,49 @@ def set_direction_backward():
     GPIO.output(MotorPin1, GPIO.LOW)
     GPIO.output(MotorPin2, GPIO.HIGH)
 
+def setup():
+    # Set the GPIO modes to BCM Numbering
+    GPIO.setmode(GPIO.BCM)
+    # Set pins to output
+    GPIO.setup(MotorPin1, GPIO.OUT)
+    GPIO.setup(MotorPin2, GPIO.OUT)
+    GPIO.setup(MotorEnable, GPIO.OUT, initial=GPIO.LOW)
+    GPIO.setup(BTNPIN, GPIO.IN,pull_up_down=GPIO.PUD_UP)  # Use pull-up for button
+
+
+def main():
+    print('started')
+    # Define a dictionary to make the script more readable
+    # CW as clockwise, CCW as counterclockwise, STOP as stop
+    motor_running = False
+    GPIO.add_event_detect(BTNPIN, GPIO.FALLING, callback=button_callback(motor_running), bouncetime=300)
+    set_direction_forward()
+
+    while True:
+        # Start motor
+        motor_running = True
+        start_motor()
+        print('Motor running forward')
+        # If button is pressed, stop the motor
+        while motor_running:    
+            time.sleep(0.1)
+        stop_motor()
+        print('Motor stopped')
+
+def button_callback(channel, motor_running):
+    if motor_running:
+        print("Stopping motor via button")
+        motor_running = False
+        stop_motor()
+    else:
+        print("Starting motor via button")
+        motor_running = True
+        start_motor()
+
 # If run this script directly, do:
 if __name__ == '__main__':
     setup()
+
     try:
         main()
     # When 'Ctrl+C' is pressed, the child program
