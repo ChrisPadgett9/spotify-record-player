@@ -50,7 +50,7 @@ def main():
     # Define a dictionary to make the script more readable
     # CW as clockwise, CCW as counterclockwise, STOP as stop
     motor_running = False
-    GPIO.add_event_detect(BTNPIN, GPIO.FALLING, callback=button_callback(motor_running), bouncetime=300)
+    GPIO.add_event_detect(BTNPIN, GPIO.FALLING, callback=button_callback(motor_running=motor_running), bouncetime=300)
     set_direction_forward()
 
     while True:
