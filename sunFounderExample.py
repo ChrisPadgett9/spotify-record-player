@@ -41,23 +41,21 @@ def motor(direction):
     # Clockwise
     if direction == 1:
         # Set direction
-        GPIO.output(MotorPin1, GPIO.HIGH)
-        GPIO.output(MotorPin2, GPIO.LOW)
+        set_direction_forward()
         # Enable the motor
-        GPIO.output(MotorEnable, GPIO.HIGH)
+        start_motor()
         print ("Clockwise")
     # Counterclockwise
     if direction == -1:
         # Set direction
-        GPIO.output(MotorPin1, GPIO.LOW)
-        GPIO.output(MotorPin2, GPIO.HIGH)
+        set_direction_backward()
         # Enable the motor
-        GPIO.output(MotorEnable, GPIO.HIGH)
+        start_motor()
         print ("Counterclockwise")
     # Stop
     if direction == 0:
         # Disable the motor
-        GPIO.output(MotorEnable, GPIO.LOW)
+        stop_motor()
         print ("Stop")
 
 def main():
@@ -84,6 +82,20 @@ def destroy():
     GPIO.output(MotorEnable, GPIO.LOW)
     # Release resource
     GPIO.cleanup()
+
+def stop_motor():
+    GPIO.output(MotorEnable, GPIO.LOW)
+
+def start_motor():
+    GPIO.output(MotorEnable, GPIO.HIGH)
+
+def set_direction_forward():
+    GPIO.output(MotorPin1, GPIO.HIGH)
+    GPIO.output(MotorPin2, GPIO.LOW)
+
+def set_direction_backward():
+    GPIO.output(MotorPin1, GPIO.LOW)
+    GPIO.output(MotorPin2, GPIO.HIGH)
 
 # If run this script directly, do:
 if __name__ == '__main__':
