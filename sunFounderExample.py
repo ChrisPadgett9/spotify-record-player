@@ -60,7 +60,7 @@ def main():
         print('Motor running forward')
         # If button is pressed, stop the motor
         while motor_running:    
-            time.sleep(0.1)
+            time.sleep(0.5)
         stop_motor()
         print('Motor stopped')
 
