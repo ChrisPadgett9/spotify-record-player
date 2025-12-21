@@ -7,8 +7,8 @@ if version_info.major == 3:
 
 # Set up pins
 MotorPin1   = 17
-MotorPin2   = 18
-MotorEnable = 27
+MotorPin2   = 27
+MotorEnable = 22
 
 def print_message():
     print ("========================================")
