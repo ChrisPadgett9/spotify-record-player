@@ -37,23 +37,25 @@ def setup():
     GPIO.setup(MotorEnable, GPIO.OUT, initial=GPIO.LOW)
     GPIO.setup(ButtonPin, GPIO.IN, pull_up_down=GPIO.PUD_UP)
 
-def motor_forward(running):
-    """Start or stop the motor moving forward."""
-    if running:
-        set_direction_forward()
-        start_motor()
-        print ("Forward")
-    else:
-        stop_motor()
-        print ("Stop")
+
+# def motor_forward(running):
+#     """Start or stop the motor moving forward."""
+#     if running:
+#         set_direction_forward()
+#         start_motor()
+#         print ("Forward")
+#     else:
+#         stop_motor()
+#         print ("Stop")
 
 def main():
     print_message()
-    running = False
+    # running = False
+    set_direction_forward()
     while True:
         if GPIO.input(ButtonPin) == GPIO.LOW:  # Button pressed (active low)
-            running = not running
-            motor_forward(running)
+            # running = not running
+            toggle_motor()
             # Wait for release to avoid rapid toggles
             while GPIO.input(ButtonPin) == GPIO.LOW:
                 time.sleep(0.05)
@@ -75,6 +77,16 @@ def start_motor():
 def set_direction_forward():
     GPIO.output(MotorPin1, GPIO.HIGH)
     GPIO.output(MotorPin2, GPIO.LOW)
+
+def toggle_motor():
+    """Toggle the motor state between running and stopped."""
+    current_state = GPIO.input(MotorEnable)
+    if current_state == GPIO.HIGH:
+        stop_motor()
+        print("Motor Stopped")
+    else:
+        start_motor()
+        print("Motor Running Forward")
 
 # If run this script directly, do:
 if __name__ == '__main__':
